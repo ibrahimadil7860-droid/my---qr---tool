@@ -21,6 +21,7 @@ export default function HomePage() {
   const [wifiPass, setWifiPass] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [logo, setLogo] = useState<string | undefined>(undefined);
 
   // Generate correct value based on selected type
   const qrValue = useMemo(() => {
@@ -69,10 +70,9 @@ export default function HomePage() {
       <div className="mx-auto max-w-4xl w-full gap-12 px-6 py-12 bg-zinc-950 border border-zinc-800 rounded-3xl p-8 shadow-2xl">
         <div className="text-center mb-10">
           <p className="mb-2 text-xs uppercase tracking-[0.3em] text-white/60">
-            Premium QR Platform
-          </p>
+            Khan QR studio </p>
           <h1 className="text-4xl font-bold leading-tight md:text-5xl bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">
-            Create stunning QR codes instantly.
+            IA QR studio
           </h1>
           <p className="mt-4 text-zinc-400 max-w-xl mx-auto">
             Free, fast, and fully customizable QR code generation with live preview, colors, and high-quality export tools.
@@ -158,80 +158,82 @@ export default function HomePage() {
                     onChange={(e) => setPhone(e.target.value)}
                   />
                 )}
-              </div>
-
-              {/* COLORS SELECTION */}
-              <div className="space-y-1">
-                <label className="text-sm font-medium text-zinc-400">Pick Colors (QR & Background)</label>
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="color"
-                    value={fgColor}
-                    onChange={(e) => setFgColor(e.target.value)}
-                    className="h-12 w-full rounded-xl cursor-pointer bg-transparent border border-white/10"
-                  />
-                  <input
-                    type="color"
-                    value={bgColor}
-                    onChange={(e) => setBgColor(e.target.value)}
-                    className="h-12 w-full rounded-xl cursor-pointer bg-transparent border border-white/10"
-                  />
                 </div>
-              </div>
+                {/* COLORS SELECTION */}
+<div className="space-y-1">
+  <label className="text-sm font-medium text-zinc-400">
+    Pick Colors (QR & Background)
+  </label>
+
+  <div className="grid grid-cols-2 gap-3">
+    <input
+      type="color"
+      value={fgColor}
+      onChange={(e) => setFgColor(e.target.value)}
+      className="h-12 w-full rounded-xl cursor-pointer bg-transparent border border-white/10"
+    />
+
+    <input
+      type="color"
+      value={bgColor}
+      onChange={(e) => setBgColor(e.target.value)}
+      className="h-12 w-full rounded-xl cursor-pointer bg-transparent border border-white/10"
+    />
+  </div>
+</div>
+<div className="space-y-2">
+  <label className="text-sm font-medium text-zinc-400">
+    Upload Logo
+  </label>
+
+  <input
+    type="file"
+    accept="image/*"
+    onChange={(e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        setLogo(reader.result as string);
+      };
+
+      reader.readAsDataURL(file);
+    }}
+    className="text-sm text-white"
+  />
+</div>
+
+                
+
             </div>
 
-            {/* RIGHT: PREVIEW & EXPORT CONFIG */}
-            <div className="flex flex-col items-center justify-center gap-4 rounded-3xl bg-zinc-900 p-6 border border-white/5">
-              <div className="p-4 bg-white rounded-2xl">
-                {/* Visual rendering resolution for preview */}
-                <QRCodeCanvas 
-                  id="custom-qr"
-                  value={qrValue} 
-                  size={size === 800 ? 250 : size === 400 ? 200 : 150} 
-                  fgColor={fgColor} 
-                  bgColor={bgColor} 
-                  includeMargin 
-                />
-              </div>
-
-              {/* EXPORT SIZE RESOLUTION SELECTOR */}
-              <div className="w-full space-y-1">
-                <label className="text-[11px] font-medium text-zinc-500 text-left block">Export Size (Resolution)</label>
-                <div className="grid grid-cols-3 gap-1 bg-black/40 p-1 rounded-xl border border-white/5">
-                  {([200, 400, 800] as QrSize[]).map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => setSize(s)}
-                      className={`py-1 text-[10px] font-bold rounded-lg transition-all ${
-                        size === s ? "bg-white/10 text-white" : "text-zinc-500 hover:text-zinc-300"
-                      }`}
-                    >
-                      {s === 200 ? "Small" : s === 400 ? "Medium" : "HD (800px)"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* FORMAT SELECTOR */}
-              <div className="w-full grid grid-cols-2 gap-2 bg-black/40 p-1.5 rounded-xl border border-white/5">
-                {(["png", "jpeg"] as DownloadFormat[]).map((f) => (
-                  <button
-                    key={f}
-                    onClick={() => setFormat(f)}
-                    className={`py-1.5 text-xs font-bold rounded-lg uppercase transition-all ${
-                      format === f ? "bg-white/10 text-white" : "text-zinc-500 hover:text-zinc-300"
-                    }`}
-                  >
-                    {f}
-                  </button>
-                ))}
-              </div>
+            <div className="flex flex-col items-center justify-center gap-4 rounded-3xl bg-zinc-900 p-6">
+              <QRCodeCanvas
+  id="custom-qr"
+  value={qrValue}
+  size={200}
+  fgColor={fgColor}
+  bgColor={bgColor}
+  includeMargin
+  imageSettings={
+    logo
+      ? {
+          src: logo,
+          height: 50,
+          width: 50,
+          excavate: true,
+        }
+      : undefined
+  }
+/>
+            
 
               <button
                 onClick={downloadQR}
-                className="w-full py-2.5 bg-white text-black font-bold text-sm rounded-xl hover:bg-zinc-200 transition-all shadow-md uppercase tracking-wider"
+                className="bg-white text-black px-6 py-2 rounded-xl"
               >
-                📥 Download .{format}
+                Download QR
               </button>
             </div>
 
