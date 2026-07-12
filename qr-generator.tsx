@@ -1,94 +1,66 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 
-type QrType = "url" | "text" | "wifi" | "email" | "phone";
+type QrType = "url" | "text" | "whatsapp" | "wifi" | "vcard";
 
 export function QRGenerator() {
   const [type, setType] = useState<QrType>("url");
   const [value, setValue] = useState("https://google.com");
   const [fgColor, setFgColor] = useState("#000000");
   const [bgColor, setBgColor] = useState("#ffffff");
-
-  const qrValue = useMemo(() => value, [value]);
+  const [downloadFormat, setDownloadFormat] = useState<"png" | "svg">("png");
 
   const downloadQR = () => {
     const canvas = document.getElementById("custom-qr") as HTMLCanvasElement;
     if (!canvas) return;
-    const url = canvas.toDataURL("image/png");
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "premium-qr-code.png";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    
+    // PNG ya SVG download logic
+    const url = canvas.toDataURL(downloadFormat === "svg" ? "image/svg+xml" : "image/png");
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `qrcode-${Date.now()}.${downloadFormat}`;
+    link.click();
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] items-center text-white text-left">
-      <div className="space-y-4">
-        <label className="text-sm font-medium text-zinc-400">Select Type</label>
-        <div className="flex flex-wrap gap-2">
-          {["url", "text", "wifi", "email", "phone"].map((item) => (
-            <button
-              key={item}
-              onClick={() => setType(item as QrType)}
-              className={`rounded-full px-4 py-2 text-xs font-semibold transition-all ${
-                type === item ? "bg-white text-black" : "bg-white/10 text-white/80 hover:bg-white/20"
-              }`}
-            >
-              {item.toUpperCase()}
-            </button>
-          ))}
-        </div>
+    <div className="flex flex-col items-center justify-center p-6 bg-gray-50 rounded-xl shadow-md max-w-2xl mx-auto my-10">
+      <h2 className="text-2xl font-bold mb-6 text-gray-800">Premium QR Code Generator</h2>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+        <div className="space-y-4">
+          <select value={type} onChange={(e) => setType(e.target.value as QrType)} className="w-full p-2 border rounded-md text-black">
+            <option value="url">URL / Website</option>
+            <option value="text">Plain Text</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="wifi">WiFi Network</option>
+          </select>
 
-        <div className="space-y-1">
-          <label className="text-sm font-medium text-zinc-400">Enter Content</label>
-          <input
-            className="w-full rounded-2xl border border-white/10 bg-black/40 px-4 py-3 text-white outline-none focus:border-white/30 transition-all"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            placeholder="Yahan apna link ya text likhein..."
+          <input 
+            type="text" 
+            onChange={(e) => setValue(e.target.value)} 
+            className="w-full p-2 border rounded-md text-black" 
+            placeholder="Enter content here..." 
           />
         </div>
 
-        <div className="space-y-1">
-          <label className="text-sm font-medium text-zinc-400">Pick Colors (QR & Background)</label>
-          <div className="grid grid-cols-2 gap-3">
-            <input
-              type="color"
-              value={fgColor}
-              onChange={(e) => setFgColor(e.target.value)}
-              className="h-12 w-full rounded-xl cursor-pointer bg-transparent border border-white/10"
-            />
-            <input
-              type="color"
-              value={bgColor}
-              onChange={(e) => setBgColor(e.target.value)}
-              className="h-12 w-full rounded-xl cursor-pointer bg-transparent border border-white/10"
-            />
+        <div className="flex flex-col items-center bg-white p-4 rounded-lg shadow-inner">
+          <QRCodeCanvas id="custom-qr" value={value} size={200} fgColor={fgColor} bgColor={bgColor} level="H" />
+          
+          <div className="mt-4 flex gap-4">
+            <label className="flex items-center gap-1 cursor-pointer">
+              <input type="radio" checked={downloadFormat === "png"} onChange={() => setDownloadFormat("png")} /> PNG
+            </label>
+            <label className="flex items-center gap-1 cursor-pointer">
+              <input type="radio" checked={downloadFormat === "svg"} onChange={() => setDownloadFormat("svg")} /> SVG
+            </label>
           </div>
-        </div>
-      </div>
 
-      <div className="flex flex-col items-center justify-center gap-4 rounded-3xl bg-zinc-900 p-6 border border-white/5">
-        <div className="p-4 bg-white rounded-2xl">
-          <QRCodeCanvas 
-            id="custom-qr"
-            value={qrValue} 
-            size={200} 
-            fgColor={fgColor} 
-            bgColor={bgColor} 
-            includeMargin 
-          />
+          <button onClick={downloadQR} className="mt-4 bg-blue-600 text-white py-2 px-6 rounded-md hover:bg-blue-700 transition">
+            Download {downloadFormat.toUpperCase()}
+          </button>
         </div>
-        <button
-          onClick={downloadQR}
-          className="w-full py-2.5 bg-white text-black font-bold text-sm rounded-xl hover:bg-zinc-200 transition-all shadow-md"
-        >
-          📥 Download PNG
-        </button>
       </div>
     </div>
   );
